@@ -31,9 +31,7 @@
                 <div class="topbar-right"><span class="status-dot"></span><span>All changes saved</span><span class="topbar-divider"></span><span class="today">{{ now()->format('D, M j') }}</span></div>
             </header>
             <div class="page-content">
-                @if (session('success'))
-                    <div class="flash-success" role="status"><span class="flash-check">✓</span>{{ session('success') }}<button type="button" class="flash-close" aria-label="Dismiss message" onclick="this.parentElement.remove()">×</button></div>
-                @endif
+                <x-alert />
                 @yield('content')
             </div>
             <footer class="footer"><span>Campus Desk</span><span>Made for better learning experiences <span class="footer-heart">♥</span></span></footer>
