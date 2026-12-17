@@ -803,6 +803,10 @@ textarea {
 .course-cell {
     max-width: 340px;
 }
+.course-cell small.course-code-label {
+    color: #5f7e9b;
+    font-weight: 700;
+}
 .course-icon {
     display: grid;
     place-items: center;

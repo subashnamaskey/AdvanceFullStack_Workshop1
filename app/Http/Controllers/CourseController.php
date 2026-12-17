@@ -42,7 +42,7 @@ class CourseController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate($this->rules());
+        $validated = $request->validate($this->rules($request));
         $validated['is_active'] = $request->boolean('is_active');
         $course = $request->user()->courses()->create($validated);
 
@@ -67,7 +67,7 @@ class CourseController extends Controller
     {
         Gate::authorize('manage-course', $course);
 
-        $validated = $request->validate($this->rules());
+        $validated = $request->validate($this->rules($request, $course));
         $validated['is_active'] = $request->boolean('is_active');
         $course->update($validated);
 
@@ -84,9 +84,9 @@ class CourseController extends Controller
     }
 
     /** @return array<string, array<int, string>> */
-    private function rules(): array
+    private function rules(Request $request, ?Course $course = null): array
     {
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'duration' => ['required', 'integer', 'min:1', 'max:520'],
@@ -94,5 +94,12 @@ class CourseController extends Controller
             'difficulty' => ['required', 'in:Easy,Medium,Hard'],
             'is_active' => ['sometimes', 'boolean'],
         ];
+
+        if ($request->user()->role === 'admin') {
+            $uniqueCode = 'unique:courses,code'.($course ? ','.$course->id : '');
+            $rules['code'] = ['nullable', 'string', 'max:50', $uniqueCode];
+        }
+
+        return $rules;
     }
 }

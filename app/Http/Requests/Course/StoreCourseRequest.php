@@ -13,7 +13,7 @@ class StoreCourseRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'duration' => ['required', 'integer', 'min:1', 'max:520'],
@@ -21,5 +21,11 @@ class StoreCourseRequest extends FormRequest
             'difficulty' => ['required', 'in:Easy,Medium,Hard'],
             'is_active' => ['sometimes', 'boolean'],
         ];
+
+        if ($this->user()?->role === 'admin') {
+            $rules['code'] = ['nullable', 'string', 'max:50', 'unique:courses,code'];
+        }
+
+        return $rules;
     }
 }

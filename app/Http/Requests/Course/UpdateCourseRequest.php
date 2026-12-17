@@ -13,7 +13,7 @@ class UpdateCourseRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'duration' => ['required', 'integer', 'min:1', 'max:520'],
@@ -21,5 +21,13 @@ class UpdateCourseRequest extends FormRequest
             'difficulty' => ['required', 'in:Easy,Medium,Hard'],
             'is_active' => ['sometimes', 'boolean'],
         ];
+
+        if ($this->user()?->role === 'admin') {
+            $course = $this->route('course');
+            $uniqueCode = 'unique:courses,code'.($course instanceof \App\Models\Course ? ','.$course->id : '');
+            $rules['code'] = ['nullable', 'string', 'max:50', $uniqueCode];
+        }
+
+        return $rules;
     }
 }

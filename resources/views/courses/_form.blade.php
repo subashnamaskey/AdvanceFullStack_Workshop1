@@ -1,5 +1,8 @@
 <x-alert type="errors" />
 <div class="form-grid">
+    @if(auth()->user()->role === 'admin')
+    <x-form-input class="full-field" name="code" label="Course code" :value="$course->code ?? ''" maxlength="50" placeholder="e.g. CS101" hint="Optional unique code managed by an administrator." />
+    @endif
     <x-form-input class="full-field" name="name" label="Course name" :value="$course->name ?? ''" required maxlength="255" placeholder="e.g. Full-stack web development" hint="Use a name students will recognise." />
     <x-form-textarea class="full-field" name="description" label="Description" :value="$course->description ?? ''" rows="4" maxlength="2000" required placeholder="What will students learn in this course?" hint="Tell students what the course covers (up to 2,000 characters)." />
     <div class="field"><label for="duration">Duration <span>*</span></label><div class="input-suffix"><input id="duration" name="duration" type="number" min="1" max="520" step="1" value="{{ old('duration', $course->duration ?? '') }}" required placeholder="12"><span>weeks</span></div>@error('duration')<span class="field-error">{{ $message }}</span>@enderror</div>
