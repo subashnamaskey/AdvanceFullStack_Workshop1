@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -11,7 +12,13 @@ class CourseController extends Controller
 {
     public function index(Request $request): View
     {
-        $courses = Course::query()
+        $query = Course::query();
+
+        if ($request->user()->role !== 'admin') {
+            $query->where('user_id', $request->user()->id);
+        }
+
+        $courses = $query
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $search = $request->string('search')->trim()->toString();
                 $query->where(function ($query) use ($search): void {
@@ -37,23 +44,29 @@ class CourseController extends Controller
     {
         $validated = $request->validate($this->rules());
         $validated['is_active'] = $request->boolean('is_active');
-        $course = Course::create($validated);
+        $course = $request->user()->courses()->create($validated);
 
         return redirect()->route('courses.index')->with('success', "{$course->name} is ready in your course catalogue.");
     }
 
     public function show(Course $course): View
     {
+        Gate::authorize('manage-course', $course);
+
         return view('courses.show', compact('course'));
     }
 
     public function edit(Course $course): View
     {
+        Gate::authorize('manage-course', $course);
+
         return view('courses.edit', compact('course'));
     }
 
     public function update(Request $request, Course $course): RedirectResponse
     {
+        Gate::authorize('manage-course', $course);
+
         $validated = $request->validate($this->rules());
         $validated['is_active'] = $request->boolean('is_active');
         $course->update($validated);
@@ -63,6 +76,8 @@ class CourseController extends Controller
 
     public function destroy(Course $course): RedirectResponse
     {
+        Gate::authorize('manage-course', $course);
+
         $course->delete();
 
         return redirect()->route('courses.index')->with('success', 'Course was removed from the catalogue.');

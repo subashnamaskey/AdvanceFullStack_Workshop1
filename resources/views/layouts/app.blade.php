@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f6f7f5">
     <title>@yield('title', 'Campus Desk') · Campus Desk</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
     <div class="app-shell">
@@ -17,12 +18,23 @@
             <p class="nav-label">WORKSPACE</p>
             <nav class="main-nav" aria-label="Main navigation">
                 <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><span class="nav-icon">⌂</span> Overview</a>
+                @auth
                 <a href="{{ route('students.index') }}" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}"><span class="nav-icon">♙</span> Students</a>
                 <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}"><span class="nav-icon">▤</span> Courses</a>
+                @endauth
+                @guest
+                <a href="{{ route('register') }}" class="nav-link {{ request()->routeIs('register') ? 'active' : '' }}"><span class="nav-icon">＋</span> Register</a>
+                <a href="{{ route('login') }}" class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}"><span class="nav-icon">↪</span> Login</a>
+                @endguest
             </nav>
             <div class="sidebar-bottom">
+                @auth
+                <div class="workspace-card"><span class="workspace-icon">✦</span><div><strong>{{ auth()->user()->name }}</strong><small>{{ ucfirst(auth()->user()->role) }}</small></div></div>
+                <form method="POST" action="{{ route('logout') }}" class="sidebar-logout">@csrf<button class="button button-secondary" type="submit">Log out</button></form>
+                @endauth
+                @guest
                 <div class="workspace-card"><span class="workspace-icon">✦</span><div><strong>Training institute</strong><small>Workspace</small></div></div>
-                <div class="profile"><span class="avatar">CD</span><span><strong>Campus Desk</strong><small>Administrator</small></span><span class="profile-more">···</span></div>
+                @endguest
             </div>
         </aside>
         <main class="main-area">
