@@ -3,7 +3,7 @@
 @section('section', 'Register')
 @section('content')
 <div class="auth-page">
-    <div class="form-page-heading"><p class="eyebrow">JOIN YOUR WORKSPACE</p><h1>Create your account</h1><p class="page-lede">Register as institute staff to manage shared student records and your courses.</p></div>
+    <div class="form-page-heading"><p class="eyebrow">JOIN YOUR WORKSPACE</p><h1>Create your account</h1><p class="page-lede">Register as institute staff, or use the email on your student record to view your assigned courses.</p></div>
     <form class="form-card auth-card" method="POST" action="{{ url('/register') }}">
         @csrf
         <div class="field full-field"><label for="name">Full name <span>*</span></label><input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" maxlength="255" required autofocus>@error('name')<span class="field-error">{{ $message }}</span>@enderror</div>

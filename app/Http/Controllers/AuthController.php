@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,17 +47,22 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
+        $student = Student::where('email', $validated['email'])->first();
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
-            'role' => 'user',
+            'role' => $student ? 'student' : 'user',
+            'student_id' => $student?->id,
         ]);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        $destination = $user->role === 'student' ? route('my-courses') : route('dashboard');
+
+        return redirect()->intended($destination);
     }
 
     public function logout(Request $request): RedirectResponse

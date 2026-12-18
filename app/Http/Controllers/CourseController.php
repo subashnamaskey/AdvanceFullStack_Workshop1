@@ -3,19 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class CourseController extends Controller
 {
     public function index(Request $request): View
     {
+        $this->ensureCourseAccess($request);
+
+        if ($request->user()->role !== 'admin') {
+            $student = $request->user()->student;
+            $courses = $student ? $student->courses()->latest()->paginate(10) : Course::query()->whereRaw('1 = 0')->paginate(10);
+
+            return view('students.my-courses', compact('student', 'courses'));
+        }
+
         $query = Course::query();
 
         if ($request->user()->role !== 'admin') {
-            $query->where('user_id', $request->user()->id);
+            if ($request->user()->student) {
+                $query->whereIn('id', $request->user()->student->courses()->select('courses.id'));
+            } else {
+                $query->whereRaw('1 = 0');
+            }
         }
 
         $courses = $query
@@ -35,13 +49,47 @@ class CourseController extends Controller
         return view('courses.index', compact('courses'));
     }
 
-    public function create(): View
+    public function search(Request $request): JsonResponse
     {
+        $this->ensureCourseAccess($request);
+
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'difficulty' => ['nullable', 'in:Easy,Medium,Hard'],
+            'status' => ['nullable', 'in:active,inactive'],
+        ]);
+
+        $query = Course::query();
+
+        if ($request->user()->role !== 'admin') {
+            $query->where('user_id', $request->user()->id);
+        }
+
+        $search = trim($validated['search'] ?? '');
+
+        $courses = $query
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when(isset($validated['difficulty']), fn ($query) => $query->where('difficulty', $validated['difficulty']))
+            ->when(isset($validated['status']), fn ($query) => $query->where('is_active', $validated['status'] === 'active'))
+            ->latest()
+            ->get(['id', 'code', 'name', 'description', 'duration', 'fee', 'difficulty', 'is_active']);
+
+        return response()->json($courses);
+    }
+
+    public function create(Request $request): View
+    {
+        $this->ensureCourseAccess($request);
+
+        abort_unless($request->user()->role === 'admin', 403);
+
         return view('courses.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless($request->user()->role === 'admin', 403);
+
         $validated = $request->validate($this->rules($request));
         $validated['is_active'] = $request->boolean('is_active');
         $course = $request->user()->courses()->create($validated);
@@ -101,5 +149,11 @@ class CourseController extends Controller
         }
 
         return $rules;
+    }
+
+    private function ensureCourseAccess(Request $request): void
+    {
+        // Authenticated non-admin accounts have access to their assigned-course panel,
+        // even when no student profile has been linked yet.
     }
 }

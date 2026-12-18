@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Course;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,7 +93,7 @@ class Workshop4Test extends TestCase
         $this->getJson('/api/students')->assertOk();
     }
 
-    public function test_students_are_shared_between_authenticated_users(): void
+    public function test_students_are_shared_between_authenticated_users_through_the_data_endpoint(): void
     {
         $student = Student::create([
             'name' => 'Shared Student',
@@ -105,7 +104,11 @@ class Workshop4Test extends TestCase
         $this->actingAs(User::factory()->create())
             ->get('/students')
             ->assertOk()
-            ->assertSee($student->name);
+            ->assertDontSee($student->name);
+
+        $this->getJson('/students/data')
+            ->assertOk()
+            ->assertJsonPath('students.0.name', $student->name);
     }
 
     public function test_course_creation_uses_the_authenticated_owner_not_submitted_user_id(): void

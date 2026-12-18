@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f7f5">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Campus Desk') · Campus Desk</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
@@ -19,8 +20,13 @@
             <nav class="main-nav" aria-label="Main navigation">
                 <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><span class="nav-icon">⌂</span> Overview</a>
                 @auth
+                @if(auth()->user()->role === 'student')
+                <a href="{{ route('students.index') }}" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}"><span class="nav-icon">♙</span> My details</a>
+                <a href="{{ route('my-courses') }}" class="nav-link {{ request()->routeIs('my-courses') ? 'active' : '' }}"><span class="nav-icon">▤</span> My courses</a>
+                @else
                 <a href="{{ route('students.index') }}" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}"><span class="nav-icon">♙</span> Students</a>
                 <a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}"><span class="nav-icon">▤</span> Courses</a>
+                @endif
                 @endauth
                 @guest
                 <a href="{{ route('register') }}" class="nav-link {{ request()->routeIs('register') ? 'active' : '' }}"><span class="nav-icon">＋</span> Register</a>

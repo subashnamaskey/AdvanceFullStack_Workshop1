@@ -807,6 +807,90 @@ textarea {
     color: #5f7e9b;
     font-weight: 700;
 }
+.course-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.course-live-search {
+    min-width: 220px;
+}
+.course-filter-form {
+    margin: 0;
+}
+.student-live-search {
+    min-width: 240px;
+}
+.student-course-assignment-link {
+    display: inline-block;
+    margin-top: 4px;
+    color: #527159;
+    font-size: 10px;
+    font-weight: 700;
+}
+.student-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.student-pagination-controls .button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+#course-pagination[hidden] {
+    display: none;
+}
+.course-assignment-card form > .button {
+    margin-top: 16px;
+}
+.course-assignment-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 16px 0 4px;
+}
+.course-assignment-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e6e9e3;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.course-assignment-option input {
+    accent-color: #527159;
+}
+.course-assignment-option span {
+    display: grid;
+    gap: 4px;
+}
+.course-assignment-option small,
+.assigned-course-row span {
+    color: #939990;
+    font-size: 11px;
+}
+.assigned-course-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid #eef0ec;
+}
+.empty-courses-state {
+    padding: 36px 24px;
+    text-align: center;
+}
+.empty-courses-state h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+}
+.empty-courses-state p {
+    margin: 0;
+    color: #858b81;
+}
 .course-icon {
     display: grid;
     place-items: center;

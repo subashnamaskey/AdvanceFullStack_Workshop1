@@ -16,8 +16,14 @@ class CourseController extends Controller
     public function index(Request $request)
     {
         if ($this->wantsBrowserPage($request)) {
+            if ($request->user()->role === 'student') {
+                return redirect()->route('my-courses');
+            }
+
             return redirect()->route('courses.index');
         }
+
+        abort_if($request->user()->role === 'student', 403);
 
         $courses = Course::query()
             ->when($request->user()->role !== 'admin', fn ($query) => $query->where('user_id', $request->user()->id))
